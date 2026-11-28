@@ -2,18 +2,17 @@
 
 使い方:
   python3 allocate.py 1500 "ワイド8-10:4.3" "ワイド8-14:4.0" "ワイド8-4:12.8" "ワイド8-11:11.3" "3連複4-8-11:171.7"
-  オプション: --safety 0.75（オッズの目減りを見込む係数。人気の組み合わせは締切までに下がりやすい）
+  オプション: --safety 1.0（既定。購入時オッズで判定。目減りを見込みたい時だけ下げる）
 
 考え方:
   どの買い目が当たっても払戻 >= 総投資 にするには、各買い目の金額 >= 総投資 / オッズ。
   全部を足すと「総投資 >= 総投資 × Σ(1/オッズ)」なので、Σ(1/オッズ) <= 1 が必要条件。
-  余裕を見て、目減り後のオッズで Σ(1/オッズ) <= 0.8 程度に収まる組み合わせだけを採用する。
 """
 import math
 import sys
 
 
-def allocate(total, bets, safety=0.75, unit=100):
+def allocate(total, bets, safety=1.0, unit=100):
     eff = {name: odds * safety for name, odds in bets}
     load = sum(1 / o for o in eff.values())
     stakes = {n: max(unit, math.ceil(total / o / unit) * unit) for n, o in eff.items()}
@@ -33,7 +32,7 @@ def allocate(total, bets, safety=0.75, unit=100):
 
 def main():
     args = sys.argv[1:]
-    safety = 0.75
+    safety = 1.0
     if "--safety" in args:
         k = args.index("--safety")
         safety = float(args[k + 1])
